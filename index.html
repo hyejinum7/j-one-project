@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J-ONE OS: School System v5.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Noto+Sans+KR:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* [DESIGN SYSTEM: Dark Tech] */
+        :root {
+            --bg-black: #050505;
+            --panel-gray: #141414;
+            --neon-green: #00FF41; 
+            --alert-red: #FF3333;
+            --info-blue: #00CCFF;
+            --text-white: #EEEEEE;
+            --text-gray: #888888;
+            --border: #333333;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #000;
+            color: var(--text-white);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            background-color: var(--bg-black);
+            min-height: 100vh;
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            padding-bottom: 80px; 
+            position: relative;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.1);
+        }
+
+        /* [HEADER] */
+        header {
+            background: rgba(20, 20, 20, 0.95);
+            padding: 15px 20px;
+            border-bottom: 2px solid var(--neon-green);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* 권한 스위치 + 언어 버튼 */
+        .top-control-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .role-switch { display: flex; gap: 5px; }
+        .role-btn {
+            background: #222;
+            color: #666;
+            border: 1px solid #444;
+            padding: 4px 8px;
+            font-size: 0.65rem;
+            cursor: pointer;
+            font-family: 'Fira Code';
+            border-radius: 4px;
+        }
+        .role-btn.active {
+            background: var(--neon-green);
+            color: #000;
+            font-weight: bold;
+            border-color: var(--neon-green);
+        }
+        .role-btn.teacher-active {
+            background: var(--info-blue);
+            color: #000;
+            font-weight: bold;
+            border-color: var(--info-blue);
+        }
+
+        .lang-group { display: flex; gap: 3px; }
+        .lang-btn {
+            background: transparent;
+            border: 1px solid #444;
+            color: #fff;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.65rem;
+            padding: 4px 6px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .lang-btn.active {
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+            font-weight: bold;
+        }
+
+        .title-row h1 {
+            font-family: 'Fira Code', monospace;
+            font-size: 1.5rem;
+            margin: 0;
+            color: #fff;
+        }
+        .logo-box { background: var(--neon-green); color: #000; padding: 2px 8px; margin-right: 5px; }
+
+        /* [CONTENT] */
+        .content { display: none; padding: 20px; animation: fadeIn 0.3s; }
+        .content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .module-header {
+            font-family: 'Fira Code', monospace;
+            color: var(--neon-green);
+            border-left: 3px solid var(--neon-green);
+            padding-left: 10px;
+            margin-bottom: 5px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        .desc { font-size: 0.85rem; color: var(--text-gray); margin-bottom: 25px; display: block; }
+
+        /* [FORMS & CARDS] */
+        .card {
+            background: var(--panel-gray);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-box {
+            width: 100%;
+            background: #000;
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 12px;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 0.9rem;
+            box-sizing: border-box;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .input-box:focus { outline: none; border-color: var(--neon-green); }
+
+        .btn {
+            width: 100%;
+            background: var(--neon-green);
+            color: #000;
+            border: none;
+            padding: 12px;
+            font-weight: 700;
+            font-family: 'Fira Code', monospace;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        .btn:hover { background: #33ff66; box-shadow: 0 0 15px rgba(0, 255, 65, 0.4); }
+
+        /* [VOICE BOX LIST] */
+        .voice-item {
+            border: 1px solid #333;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            background: #0a0a0a;
+        }
+        .voice-original { color: #666; font-size: 0.8rem; text-decoration: line-through; }
+        .voice-converted { color: #fff; font-size: 0.95rem; margin: 5px 0; font-weight: bold; }
+        .voice-reply { 
+            margin-top: 10px; 
+            padding: 10px; 
+            background: rgba(0, 204, 255, 0.1); 
+            border-left: 3px solid var(--info-blue);
+            font-size: 0.85rem;
+            color: var(--info-blue);
+        }
+
+        /* [FINDER CARD] */
+        .lost-item-card {
+            border: 1px solid #333;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            background: #0a0a0a;
+        }
+        .lost-img { width: 100%; height: 200px; object-fit: contain; background: #000; border-bottom: 1px solid #333; }
+        .lost-info { padding: 15px; }
+        .lost-tag { 
+            display: inline-block; 
+            background: #222; 
+            color: var(--neon-green); 
+            padding: 2px 6px; 
+            font-size: 0.7rem; 
+            border-radius: 4px;
+            margin-bottom: 5px;
+            font-family: 'Fira Code';
+        }
+        .loc-info { font-size: 0.8rem; color: #aaa; margin-top: 5px; }
+        .loc-info i { width: 15px; text-align: center; color: var(--info-blue); }
+
+        /* [NAV BAR] */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            max-width: 450px;
+            width: 100%;
+            background: #0f0f0f;
+            border-top: 1px solid #333;
+            display: flex;
+            padding: 10px 0;
+            z-index: 999;
+        }
+        .nav-item { flex: 1; text-align: center; color: #555; cursor: pointer; font-size: 0.7rem; font-family: 'Fira Code'; }
+        .nav-item.active { color: var(--neon-green); text-shadow: 0 0 5px rgba(0, 255, 65, 0.5); }
+        .nav-icon { font-size: 1.4rem; display: block; margin-bottom: 3px; }
+
+        /* Helper Classes */
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <div class="top-control-bar">
+            <!-- 권한 스위치 -->
+            <div class="role-switch">
+                <button class="role-btn active" id="btn-student" onclick="setRole('student')">STUDENT</button>
+                <button class="role-btn" id="btn-teacher" onclick="setRole('teacher')">TEACHER</button>
+            </div>
+            <!-- 언어 스위치 (복구됨!) -->
+            <div class="lang-group">
+                <button class="lang-btn active" onclick="setLang('ko')">KO</button>
+                <button class="lang-btn" onclick="setLang('en')">EN</button>
+                <button class="lang-btn" onclick="setLang('cn')">CN</button>
+            </div>
+        </div>
+        
+        <div class="title-row">
+            <h1><span class="logo-box">J</span>ONE OS</h1>
+            <div style="font-family:'Fira Code'; font-size:0.7rem; color:var(--neon-green);">SYS: ONLINE ●</div>
+        </div>
+    </header>
+
+    <!-- [TAB 1] 소리함 -->
+    <div id="tab1" class="content active">
+        <div class="module-header" id="t1-title">MODULE: VOICE BOX</div>
+        <span class="desc" id="t1-desc">학생과 학교를 잇는 스마트 소통 창구</span>
+        
+        <!-- 입력창 (학생용) -->
+        <div class="card" id="voice-input-card">
+            <textarea id="voice-input" class="input-box" rows="3" placeholder="불만사항을 입력하세요 (예: 급식 맛없어)"></textarea>
+            <button class="btn" id="t1-btn" onclick="submitVoice()">AI 변환 및 등록</button>
+        </div>
+
+        <!-- 피드 -->
+        <div style="margin-top:20px; font-family:'Fira Code'; font-size:0.8rem; color:#666; border-bottom:1px solid #333; padding-bottom:5px;">LIVE FEED</div>
+        <div id="voice-feed"></div>
+    </div>
+
+    <!-- [TAB 2] 스터디 메이트 -->
+    <div id="tab2" class="content">
+        <div class="module-header" id="t2-title">MODULE: MATCHER</div>
+        <span class="desc" id="t2-desc">데이터 기반 최적의 공부 짝꿍 매칭</span>
+
+        <div class="card">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <div>
+                    <label id="t2-l1" style="font-size:0.7rem; color:#888;">학년 (Grade)</label>
+                    <select id="mate-grade" class="input-box">
+                        <option value="1">1 (Freshman)</option>
+                        <option value="2">2 (Junior)</option>
+                        <option value="3">3 (Senior)</option>
+                    </select>
+                </div>
+                <div>
+                    <label id="t2-l2" style="font-size:0.7rem; color:#888;">시간 (Time)</label>
+                    <select id="mate-time" class="input-box">
+                        <option value="lunch">Lunch Time</option>
+                        <option value="after">After School</option>
+                    </select>
+                </div>
+            </div>
+
+            <label id="t2-l3" style="font-size:0.7rem; color:#888;">나의 부족한 과목 (Weakness)</label>
+            <select id="mate-weakness" class="input-box">
+                <option value="Math">Math (수학/数学)</option>
+                <option value="Eng">English (영어/英语)</option>
+                <option value="Code">Coding (코딩/编程)</option>
+            </select>
+
+            <button class="btn" id="t2-btn" onclick="runMatcher()">조건 검색 시작</button>
+        </div>
+
+        <div id="mate-result" style="display:none; background:#0a0a0a; padding:15px; border:1px solid var(--neon-green); border-radius:4px;"></div>
+    </div>
+
+    <!-- [TAB 3] 분실물 탐정 -->
+    <div id="tab3" class="content">
+        <div class="module-header" id="t3-title">MODULE: FINDER</div>
+        <span class="desc" id="t3-desc">누구나 습득물을 등록하고 검색할 수 있습니다.</span>
+
+        <!-- 업로드 버튼 -->
+        <button class="btn" id="t3-up-btn" onclick="toggleUpload()" style="margin-bottom:20px; background:#222; color:#fff; border:1px dashed #555;">+ 분실물 습득 신고 (업로드)</button>
+
+        <!-- 업로드 폼 -->
+        <div id="upload-form" class="card hidden" style="border:1px dashed var(--neon-green);">
+            <div style="color:var(--neon-green); font-size:0.8rem; margin-bottom:10px; font-weight:bold;">NEW ITEM REGISTER</div>
+            <input type="text" id="up-name" class="input-box" placeholder="Item Name">
+            <input type="text" id="up-find-loc" class="input-box" placeholder="Found Location">
+            <input type="text" id="up-keep-loc" class="input-box" placeholder="Storage Location">
+            <input type="file" id="up-img" class="input-box" accept="image/*">
+            <button class="btn" id="t3-up-confirm" onclick="uploadItem()">DB 등록</button>
+        </div>
+
+        <!-- 검색창 -->
+        <div class="card" style="padding:10px;">
+            <input type="text" id="search-key" class="input-box" placeholder="분실물 검색 (키워드)" onkeyup="filterItems()">
+        </div>
+
+        <div id="lost-list"></div>
+    </div>
+
+    <!-- NAV -->
+    <div class="nav-bar">
+        <div class="nav-item active" onclick="switchTab('tab1', this)">
+            <span class="nav-icon"><i class="fa-solid fa-bullhorn"></i></span><span id="nav-1">소리함</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('tab2', this)">
+            <span class="nav-icon"><i class="fa-solid fa-user-group"></i></span><span id="nav-2">메이트</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('tab3', this)">
+            <span class="nav-icon"><i class="fa-solid fa-magnifying-glass"></i></span><span id="nav-3">분실물</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* [GLOBAL STATE] */
+    let currentRole = 'student';
+    let curLang = 'ko';
+
+    /* [DATA STRUCTURES] */
+    // 다국어 텍스트 데이터 (UI 번역용)
+    const uiText = {
+        ko: {
+            t1_t: "MODULE: 소리함", t1_d: "학생과 학교를 잇는 스마트 소통 창구", t1_p: "불만사항 입력 (예: 급식 맛없어)", t1_b: "AI 변환 및 등록",
+            t2_t: "MODULE: 메이트", t2_d: "데이터 기반 최적의 공부 짝꿍 매칭", t2_l1: "학년", t2_l2: "시간", t2_l3: "부족한 과목", t2_b: "조건 검색 시작",
+            t3_t: "MODULE: 분실물", t3_d: "누구나 습득물을 등록하고 검색 가능", t3_up: "+ 습득물 신고 (업로드)", t3_up_c: "DB 등록", t3_p: "분실물 검색 (키워드)",
+            nav1: "소리함", nav2: "메이트", nav3: "분실물",
+            alert_role: "모드로 전환되었습니다.",
+            up_n: "물건 이름", up_f: "습득 장소", up_k: "보관 장소",
+            reply_wait: "답변 대기중...", reply_btn: "답변 달기"
+        },
+        en: {
+            t1_t: "MODULE: VOICE BOX", t1_d: "Smart communication channel.", t1_p: "Enter complaint...", t1_b: "AI Convert & Post",
+            t2_t: "MODULE: MATCHER", t2_d: "Data-based study partner matching.", t2_l1: "Grade", t2_l2: "Time", t2_l3: "My Weakness", t2_b: "Search Partner",
+            t3_t: "MODULE: FINDER", t3_d: "Register and search lost items.", t3_up: "+ Report Found Item", t3_up_c: "Upload to DB", t3_p: "Search keyword...",
+            nav1: "Voice", nav2: "Match", nav3: "Finder",
+            alert_role: "Mode Switched.",
+            up_n: "Item Name", up_f: "Found At", up_k: "Kept At",
+            reply_wait: "Waiting...", reply_btn: "Reply"
+        },
+        cn: {
+            t1_t: "模块: 意见箱", t1_d: "智能沟通渠道。", t1_p: "请输入内容...", t1_b: "AI 转换并提交",
+            t2_t: "模块: 伙伴匹配", t2_d: "基于数据的学习伙伴匹配。", t2_l1: "年级", t2_l2: "时间", t2_l3: "我的弱项", t2_b: "开始搜索",
+            t3_t: "模块: 失物招领", t3_d: "登记并搜索遗失物品。", t3_up: "+ 报告拾获物品", t3_up_c: "上传数据库", t3_p: "搜索关键字...",
+            nav1: "意见箱", nav2: "匹配", nav3: "失物",
+            alert_role: "模式已切换。",
+            up_n: "物品名称", up_f: "拾获地点", up_k: "保管地点",
+            reply_wait: "等待回复...", reply_btn: "回复"
+        }
+    };
+
+    // 소리함 데이터
+    let voiceDb = [
+        { id: 1, original: "급식 맛없어", converted: "급식 메뉴의 다양성 확보를 요청합니다.", reply: null },
+        { id: 2, original: "에어컨 좀 틀어줘", converted: "교내 냉방 시설 가동을 건의합니다.", reply: "확인 후 조치하겠습니다." }
+    ];
+
+    // 분실물 데이터 (기본값)
+    let lostDb = [
+        { name: "자전거 헬맷", find: "체육관", keep: "체육 교무실", img: "KakaoTalk_20251201_215103497.jpg" },
+        { name: "회색 텀블러", find: "식수대", keep: "분실물 센터", img: "KakaoTalk_20251201_215103497_01.jpg" },
+        { name: "캐릭터 지갑", find: "매점", keep: "행정실", img: "KakaoTalk_20251201_215103497_03.jpg" },
+        { name: "베이지색 가방", find: "도서관", keep: "도서부", img: "KakaoTalk_20251201_215103497_04.jpg" }
+    ];
+
+    /* [INIT] */
+    window.onload = function() {
+        setLang('ko'); // 초기 언어 설정
+        renderVoiceFeed();
+        renderLostList();
+    };
+
+    /* [FUNC: LANGUAGE SWITCHER] */
+    function setLang(lang) {
+        curLang = lang;
+        const d = uiText[lang];
+
+        // 탭 1
+        document.getElementById('t1-title').innerText = d.t1_t;
+        document.getElementById('t1-desc').innerText = d.t1_d;
+        document.getElementById('voice-input').placeholder = d.t1_p;
+        document.getElementById('t1-btn').innerText = d.t1_b;
+
+        // 탭 2
+        document.getElementById('t2-title').innerText = d.t2_t;
+        document.getElementById('t2-desc').innerText = d.t2_d;
+        document.getElementById('t2-l1').innerText = d.t2_l1;
+        document.getElementById('t2-l2').innerText = d.t2_l2;
+        document.getElementById('t2-l3').innerText = d.t2_l3;
+        document.getElementById('t2-btn').innerText = d.t2_b;
+
+        // 탭 3
+        document.getElementById('t3-title').innerText = d.t3_t;
+        document.getElementById('t3-desc').innerText = d.t3_d;
+        document.getElementById('t3-up-btn').innerText = d.t3_up;
+        document.getElementById('t3-up-confirm').innerText = d.t3_up_c;
+        document.getElementById('search-key').placeholder = d.t3_p;
+        
+        // 업로드 폼 Placeholder
+        document.getElementById('up-name').placeholder = d.up_n;
+        document.getElementById('up-find-loc').placeholder = d.up_f;
+        document.getElementById('up-keep-loc').placeholder = d.up_k;
+
+        // 네비게이션
+        document.getElementById('nav-1').innerText = d.nav1;
+        document.getElementById('nav-2').innerText = d.nav2;
+        document.getElementById('nav-3').innerText = d.nav3;
+
+        // 버튼 스타일 업데이트
+        const btns = document.querySelectorAll('.lang-btn');
+        btns.forEach(b => b.classList.remove('active'));
+        // 인덱스 기반으로 활성화 (KO:0, EN:1, CN:2)
+        const idx = lang === 'ko' ? 0 : (lang === 'en' ? 1 : 2);
+        if(btns[idx]) btns[idx].classList.add('active');
+
+        // 리스트 재렌더링 (텍스트 반영)
+        renderVoiceFeed();
+    }
+
+    /* [FUNC: ROLE SWITCHER] */
+    function setRole(role) {
+        currentRole = role;
+        
+        document.getElementById('btn-student').className = `role-btn ${role === 'student' ? 'active' : ''}`;
+        document.getElementById('btn-teacher').className = `role-btn ${role === 'teacher' ? 'teacher-active' : ''}`;
+
+        // 학생일 때만 입력창 보임
+        document.getElementById('voice-input-card').style.display = role === 'student' ? 'block' : 'none';
+
+        renderVoiceFeed(); // 답변 버튼 표시 여부 갱신
+        alert(`[SYSTEM] ${uiText[curLang].alert_role}`);
+    }
+
+    function switchTab(id, el) {
+        document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        el.classList.add('active');
+    }
+
+    /* [LOGIC 1: VOICE BOX] */
+    function submitVoice() {
+        const txt = document.getElementById('voice-input').value;
+        if (!txt) return alert("내용을 입력하세요.");
+        const converted = "AI 건의문: " + txt + "에 대한 개선 요청";
+        voiceDb.unshift({ id: Date.now(), original: txt, converted: converted, reply: null });
+        document.getElementById('voice-input').value = "";
+        renderVoiceFeed();
+    }
+
+    function addReply(id) {
+        const replyText = prompt("선생님 답변:");
+        if (replyText) {
+            const item = voiceDb.find(v => v.id === id);
+            if (item) item.reply = replyText;
+            renderVoiceFeed();
+        }
+    }
+
+    function renderVoiceFeed() {
+        const container = document.getElementById('voice-feed');
+        container.innerHTML = "";
+        const d = uiText[curLang];
+
+        voiceDb.forEach(item => {
+            let replyHtml = item.reply 
+                ? `<div class="voice-reply"><strong>Teacher:</strong> ${item.reply}</div>` 
+                : (currentRole === 'teacher' 
+                    ? `<button class="btn" style="padding:5px; font-size:0.7rem; background:#333; margin-top:10px;" onclick="addReply(${item.id})">${d.reply_btn}</button>` 
+                    : `<div style="font-size:0.7rem; color:#444; margin-top:5px;">⏳ ${d.reply_wait}</div>`);
+
+            container.innerHTML += `
+                <div class="voice-item">
+                    <div class="voice-original">"${item.original}"</div>
+                    <div class="voice-converted">📢 ${item.converted}</div>
+                    ${replyHtml}
+                </div>
+            `;
+        });
+    }
+
+    /* [LOGIC 2: MATCHER] */
+    function runMatcher() {
+        const resultDiv = document.getElementById('mate-result');
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = `<div style="color:var(--neon-green)">🔎 Searching DB...</div>`;
+        
+        setTimeout(() => {
+            const names = ["Kim", "Lee", "Park", "Choi"];
+            const partner = names[Math.floor(Math.random() * names.length)];
+            resultDiv.innerHTML = `
+                <div style="text-align:center;">
+                    <i class="fa-solid fa-handshake" style="font-size:2rem; color:var(--neon-green); margin-bottom:10px;"></i>
+                    <h3 style="margin:0; color:#fff;">MATCH FOUND!</h3>
+                    <div style="margin-top:10px; color:#ddd;">
+                        Partner: <strong>${partner}</strong><br>
+                        Status: Online
+                    </div>
+                </div>
+            `;
+        }, 600);
+    }
+
+    /* [LOGIC 3: FINDER (UPLOAD)] */
+    function toggleUpload() {
+        const form = document.getElementById('upload-form');
+        form.classList.toggle('hidden');
+    }
+
+    function uploadItem() {
+        const name = document.getElementById('up-name').value;
+        const findLoc = document.getElementById('up-find-loc').value;
+        const keepLoc = document.getElementById('up-keep-loc').value;
+        const fileInput = document.getElementById('up-img');
+
+        if (!name || !fileInput.files[0]) return alert("정보를 입력하세요.");
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            lostDb.unshift({
+                name: name,
+                find: findLoc,
+                keep: keepLoc,
+                img: e.target.result
+            });
+            alert("Upload Complete!");
+            toggleUpload();
+            renderLostList();
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+    }
+
+    function renderLostList(filter = "") {
+        const container = document.getElementById('lost-list');
+        container.innerHTML = "";
+        const filtered = lostDb.filter(item => item.name.includes(filter));
+
+        filtered.forEach(item => {
+            const fallback = `https://placehold.co/400x200/111/00FF41?text=${encodeURIComponent(item.name)}`;
+            container.innerHTML += `
+                <div class="lost-item-card">
+                    <img src="${item.img}" class="lost-img" onerror="this.onerror=null; this.src='${fallback}'">
+                    <div class="lost-info">
+                        <span class="lost-tag">LOST ITEM</span>
+                        <h3 style="margin:0 0 10px 0; color:#fff;">${item.name}</h3>
+                        <div class="loc-info"><i class="fa-solid fa-location-dot"></i> ${item.find}</div>
+                        <div class="loc-info"><i class="fa-solid fa-box"></i> ${item.keep}</div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function filterItems() {
+        const key = document.getElementById('search-key').value;
+        renderLostList(key);
+    }
+</script>
+
+</body>
+</html>
