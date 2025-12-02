@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>J-ONE OS: School System v5.0</title>
+    <title>J-ONE OS: School System v5.2</title>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Noto+Sans+KR:wght@300;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -236,7 +236,7 @@
                 <button class="role-btn active" id="btn-student" onclick="setRole('student')">STUDENT</button>
                 <button class="role-btn" id="btn-teacher" onclick="setRole('teacher')">TEACHER</button>
             </div>
-            <!-- 언어 스위치 (복구됨!) -->
+            <!-- 언어 스위치 -->
             <div class="lang-group">
                 <button class="lang-btn active" onclick="setLang('ko')">KO</button>
                 <button class="lang-btn" onclick="setLang('en')">EN</button>
@@ -290,11 +290,22 @@
                 </div>
             </div>
 
-            <label id="t2-l3" style="font-size:0.7rem; color:#888;">나의 부족한 과목 (Weakness)</label>
-            <select id="mate-weakness" class="input-box">
+            <!-- [수정됨] 문구 변경: 강점 -> 자신 있는 과목 -->
+            <label id="t2-l3" style="font-size:0.7rem; color:#888;">자신 있는 과목 (Confident)</label>
+            <select id="mate-strength" class="input-box" style="margin-bottom:15px;">
                 <option value="Math">Math (수학/数学)</option>
                 <option value="Eng">English (영어/英语)</option>
                 <option value="Code">Coding (코딩/编程)</option>
+                <option value="Sci">Science (과학/科学)</option>
+            </select>
+
+            <!-- [수정됨] 문구 변경: 약점 -> 배우고 싶은 과목 -->
+            <label id="t2-l4" style="font-size:0.7rem; color:#888;">배우고 싶은 과목 (To Learn)</label>
+            <select id="mate-weakness" class="input-box">
+                <option value="Eng">English (영어/英语)</option>
+                <option value="Math">Math (수학/数学)</option>
+                <option value="Code">Coding (코딩/编程)</option>
+                <option value="Sci">Science (과학/科学)</option>
             </select>
 
             <button class="btn" id="t2-btn" onclick="runMatcher()">조건 검색 시작</button>
@@ -349,11 +360,13 @@
     let curLang = 'ko';
 
     /* [DATA STRUCTURES] */
-    // 다국어 텍스트 데이터 (UI 번역용)
     const uiText = {
         ko: {
             t1_t: "MODULE: 소리함", t1_d: "학생과 학교를 잇는 스마트 소통 창구", t1_p: "불만사항 입력 (예: 급식 맛없어)", t1_b: "AI 변환 및 등록",
-            t2_t: "MODULE: 메이트", t2_d: "데이터 기반 최적의 공부 짝꿍 매칭", t2_l1: "학년", t2_l2: "시간", t2_l3: "부족한 과목", t2_b: "조건 검색 시작",
+            t2_t: "MODULE: 메이트", t2_d: "데이터 기반 최적의 공부 짝꿍 매칭", t2_l1: "학년", t2_l2: "시간", 
+            // [수정된 문구]
+            t2_l3: "자신 있는 과목", t2_l4: "배우고 싶은 과목", 
+            t2_b: "조건 검색 시작",
             t3_t: "MODULE: 분실물", t3_d: "누구나 습득물을 등록하고 검색 가능", t3_up: "+ 습득물 신고 (업로드)", t3_up_c: "DB 등록", t3_p: "분실물 검색 (키워드)",
             nav1: "소리함", nav2: "메이트", nav3: "분실물",
             alert_role: "모드로 전환되었습니다.",
@@ -362,7 +375,10 @@
         },
         en: {
             t1_t: "MODULE: VOICE BOX", t1_d: "Smart communication channel.", t1_p: "Enter complaint...", t1_b: "AI Convert & Post",
-            t2_t: "MODULE: MATCHER", t2_d: "Data-based study partner matching.", t2_l1: "Grade", t2_l2: "Time", t2_l3: "My Weakness", t2_b: "Search Partner",
+            t2_t: "MODULE: MATCHER", t2_d: "Data-based study partner matching.", t2_l1: "Grade", t2_l2: "Time", 
+            // [수정된 문구]
+            t2_l3: "Strong Subject", t2_l4: "Subject to Learn", 
+            t2_b: "Search Partner",
             t3_t: "MODULE: FINDER", t3_d: "Register and search lost items.", t3_up: "+ Report Found Item", t3_up_c: "Upload to DB", t3_p: "Search keyword...",
             nav1: "Voice", nav2: "Match", nav3: "Finder",
             alert_role: "Mode Switched.",
@@ -371,7 +387,10 @@
         },
         cn: {
             t1_t: "模块: 意见箱", t1_d: "智能沟通渠道。", t1_p: "请输入内容...", t1_b: "AI 转换并提交",
-            t2_t: "模块: 伙伴匹配", t2_d: "基于数据的学习伙伴匹配。", t2_l1: "年级", t2_l2: "时间", t2_l3: "我的弱项", t2_b: "开始搜索",
+            t2_t: "模块: 伙伴匹配", t2_d: "基于数据的学习伙伴匹配。", t2_l1: "年级", t2_l2: "时间", 
+            // [수정된 문구]
+            t2_l3: "擅长科目", t2_l4: "想学科目", 
+            t2_b: "开始搜索",
             t3_t: "模块: 失物招领", t3_d: "登记并搜索遗失物品。", t3_up: "+ 报告拾获物品", t3_up_c: "上传数据库", t3_p: "搜索关键字...",
             nav1: "意见箱", nav2: "匹配", nav3: "失物",
             alert_role: "模式已切换。",
@@ -380,13 +399,11 @@
         }
     };
 
-    // 소리함 데이터
     let voiceDb = [
         { id: 1, original: "급식 맛없어", converted: "급식 메뉴의 다양성 확보를 요청합니다.", reply: null },
         { id: 2, original: "에어컨 좀 틀어줘", converted: "교내 냉방 시설 가동을 건의합니다.", reply: "확인 후 조치하겠습니다." }
     ];
 
-    // 분실물 데이터 (기본값)
     let lostDb = [
         { name: "자전거 헬맷", find: "체육관", keep: "체육 교무실", img: "KakaoTalk_20251201_215103497.jpg" },
         { name: "회색 텀블러", find: "식수대", keep: "분실물 센터", img: "KakaoTalk_20251201_215103497_01.jpg" },
@@ -396,7 +413,7 @@
 
     /* [INIT] */
     window.onload = function() {
-        setLang('ko'); // 초기 언어 설정
+        setLang('ko');
         renderVoiceFeed();
         renderLostList();
     };
@@ -406,59 +423,49 @@
         curLang = lang;
         const d = uiText[lang];
 
-        // 탭 1
+        // 텍스트 업데이트
         document.getElementById('t1-title').innerText = d.t1_t;
         document.getElementById('t1-desc').innerText = d.t1_d;
         document.getElementById('voice-input').placeholder = d.t1_p;
         document.getElementById('t1-btn').innerText = d.t1_b;
 
-        // 탭 2
         document.getElementById('t2-title').innerText = d.t2_t;
         document.getElementById('t2-desc').innerText = d.t2_d;
         document.getElementById('t2-l1').innerText = d.t2_l1;
         document.getElementById('t2-l2').innerText = d.t2_l2;
-        document.getElementById('t2-l3').innerText = d.t2_l3;
+        document.getElementById('t2-l3').innerText = d.t2_l3; 
+        document.getElementById('t2-l4').innerText = d.t2_l4; 
         document.getElementById('t2-btn').innerText = d.t2_b;
 
-        // 탭 3
         document.getElementById('t3-title').innerText = d.t3_t;
         document.getElementById('t3-desc').innerText = d.t3_d;
         document.getElementById('t3-up-btn').innerText = d.t3_up;
         document.getElementById('t3-up-confirm').innerText = d.t3_up_c;
         document.getElementById('search-key').placeholder = d.t3_p;
         
-        // 업로드 폼 Placeholder
         document.getElementById('up-name').placeholder = d.up_n;
         document.getElementById('up-find-loc').placeholder = d.up_f;
         document.getElementById('up-keep-loc').placeholder = d.up_k;
 
-        // 네비게이션
         document.getElementById('nav-1').innerText = d.nav1;
         document.getElementById('nav-2').innerText = d.nav2;
         document.getElementById('nav-3').innerText = d.nav3;
 
-        // 버튼 스타일 업데이트
+        // 버튼 스타일
         const btns = document.querySelectorAll('.lang-btn');
         btns.forEach(b => b.classList.remove('active'));
-        // 인덱스 기반으로 활성화 (KO:0, EN:1, CN:2)
         const idx = lang === 'ko' ? 0 : (lang === 'en' ? 1 : 2);
         if(btns[idx]) btns[idx].classList.add('active');
 
-        // 리스트 재렌더링 (텍스트 반영)
         renderVoiceFeed();
     }
 
-    /* [FUNC: ROLE SWITCHER] */
     function setRole(role) {
         currentRole = role;
-        
         document.getElementById('btn-student').className = `role-btn ${role === 'student' ? 'active' : ''}`;
         document.getElementById('btn-teacher').className = `role-btn ${role === 'teacher' ? 'teacher-active' : ''}`;
-
-        // 학생일 때만 입력창 보임
         document.getElementById('voice-input-card').style.display = role === 'student' ? 'block' : 'none';
-
-        renderVoiceFeed(); // 답변 버튼 표시 여부 갱신
+        renderVoiceFeed();
         alert(`[SYSTEM] ${uiText[curLang].alert_role}`);
     }
 
@@ -469,7 +476,6 @@
         el.classList.add('active');
     }
 
-    /* [LOGIC 1: VOICE BOX] */
     function submitVoice() {
         const txt = document.getElementById('voice-input').value;
         if (!txt) return alert("내용을 입력하세요.");
@@ -510,7 +516,6 @@
         });
     }
 
-    /* [LOGIC 2: MATCHER] */
     function runMatcher() {
         const resultDiv = document.getElementById('mate-result');
         resultDiv.style.display = 'block';
@@ -532,7 +537,6 @@
         }, 600);
     }
 
-    /* [LOGIC 3: FINDER (UPLOAD)] */
     function toggleUpload() {
         const form = document.getElementById('upload-form');
         form.classList.toggle('hidden');
